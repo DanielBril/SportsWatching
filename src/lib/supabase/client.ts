@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeSupabaseKey, normalizeSupabaseUrl } from "@/lib/supabase/env";
 
 export interface SupabaseRuntimeConfig {
   url: string | null;
@@ -7,32 +8,29 @@ export interface SupabaseRuntimeConfig {
 }
 
 let activeConfig: SupabaseRuntimeConfig = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? null,
-  anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? null,
+  url: normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  anonKey: normalizeSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
 };
 
 let browserClient: SupabaseClient | null = null;
 
 export function setSupabaseRuntimeConfig(config: SupabaseRuntimeConfig): void {
-  if (config.url && config.anonKey) {
-    if (
-      activeConfig.url !== config.url ||
-      activeConfig.anonKey !== config.anonKey
-    ) {
+  const url = normalizeSupabaseUrl(config.url);
+  const anonKey = normalizeSupabaseKey(config.anonKey);
+  if (url && anonKey) {
+    if (activeConfig.url !== url || activeConfig.anonKey !== anonKey) {
       browserClient = null;
     }
-    activeConfig = {
-      url: config.url,
-      anonKey: config.anonKey,
-    };
+    activeConfig = { url, anonKey };
   }
 }
 
 export function isSupabaseConfigured(
   override?: SupabaseRuntimeConfig
 ): boolean {
-  const url = override?.url ?? activeConfig.url;
-  const anonKey = override?.anonKey ?? activeConfig.anonKey;
+  const url = normalizeSupabaseUrl(override?.url) ?? activeConfig.url;
+  const anonKey =
+    normalizeSupabaseKey(override?.anonKey) ?? activeConfig.anonKey;
   return Boolean(url && anonKey);
 }
 

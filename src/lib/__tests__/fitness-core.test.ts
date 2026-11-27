@@ -25,7 +25,25 @@ import {
   formatSwimPace,
   parseOptionalNumber,
 } from "@/lib/utils";
+import { normalizeSupabaseKey, normalizeSupabaseUrl } from "@/lib/supabase/env";
 import type { BodyMetric, Workout } from "@/types/fitness";
+
+describe("supabase env normalization", () => {
+  it("strips accidental /rest/v1 or /auth/v1 suffixes and whitespace", () => {
+    expect(
+      normalizeSupabaseUrl(" https://abc123.supabase.co/rest/v1/ ")
+    ).toBe("https://abc123.supabase.co");
+    expect(
+      normalizeSupabaseUrl("https://abc123.supabase.co/auth/v1")
+    ).toBe("https://abc123.supabase.co");
+    expect(normalizeSupabaseUrl('"https://abc123.supabase.co/"')).toBe(
+      "https://abc123.supabase.co"
+    );
+    expect(normalizeSupabaseKey("  sb_publishable_123  ")).toBe(
+      "sb_publishable_123"
+    );
+  });
+});
 
 describe("auth-helpers", () => {
   it("maps usernames cleanly to synthetic emails", () => {
