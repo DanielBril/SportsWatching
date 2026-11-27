@@ -218,11 +218,11 @@ export function AuthScreen() {
                 <p className="mt-1 text-xs leading-relaxed text-ink-2">
                   Add{" "}
                   <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px] text-ink">
-                    NEXT_PUBLIC_SUPABASE_URL
+                    SUPABASE_URL
                   </code>{" "}
                   and{" "}
                   <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px] text-ink">
-                    NEXT_PUBLIC_SUPABASE_ANON_KEY
+                    SUPABASE_ANON_KEY
                   </code>{" "}
                   in Vercel or{" "}
                   <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px] text-ink">

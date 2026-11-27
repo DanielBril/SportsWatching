@@ -18,6 +18,8 @@ import type {
 import {
   getSupabaseBrowserClient,
   isSupabaseConfigured,
+  setSupabaseRuntimeConfig,
+  type SupabaseRuntimeConfig,
 } from "@/lib/supabase/client";
 import {
   extractDisplayUsername,
@@ -87,11 +89,13 @@ const FitnessStoreContext = createContext<FitnessStoreValue | null>(null);
 
 export function FitnessStoreProvider({
   children,
+  supabaseConfig,
 }: {
   children: React.ReactNode;
+  supabaseConfig?: SupabaseRuntimeConfig;
 }) {
   const { toast } = useToast();
-  const supabaseReady = isSupabaseConfigured();
+  const supabaseReady = isSupabaseConfigured(supabaseConfig);
 
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -115,6 +119,9 @@ export function FitnessStoreProvider({
   // Bootstrap authentication state
   useEffect(() => {
     let mounted = true;
+    if (supabaseConfig) {
+      setSupabaseRuntimeConfig(supabaseConfig);
+    }
 
     async function initAuth() {
       if (!supabaseReady) {
@@ -130,7 +137,7 @@ export function FitnessStoreProvider({
         return;
       }
 
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getSupabaseBrowserClient(supabaseConfig);
       if (!supabase) {
         if (mounted) setAuthLoading(false);
         return;
@@ -190,7 +197,7 @@ export function FitnessStoreProvider({
       mounted = false;
       cleanup?.();
     };
-  }, [supabaseReady]);
+  }, [supabaseReady, supabaseConfig]);
 
   const refreshData = useCallback(async () => {
     if (!user) return;
@@ -240,7 +247,7 @@ export function FitnessStoreProvider({
 
   const signIn = useCallback(
     async (username: string, password: string): Promise<{ error?: string }> => {
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getSupabaseBrowserClient(supabaseConfig);
       if (!supabase) {
         return { error: "Supabase environment variables are not configured." };
       }
@@ -267,7 +274,7 @@ export function FitnessStoreProvider({
       toast(`Welcome back, ${username.trim()}!`);
       return {};
     },
-    [toast]
+    [supabaseConfig, toast]
   );
 
   const signUp = useCallback(
@@ -275,7 +282,7 @@ export function FitnessStoreProvider({
       username: string,
       password: string
     ): Promise<{ error?: string; info?: string }> => {
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getSupabaseBrowserClient(supabaseConfig);
       if (!supabase) {
         return { error: "Supabase environment variables are not configured." };
       }
@@ -308,7 +315,7 @@ export function FitnessStoreProvider({
       toast(`Account created! Let's get moving, ${trimmed}.`);
       return {};
     },
-    [toast]
+    [supabaseConfig, toast]
   );
 
   const enterDemoPreview = useCallback(
@@ -336,7 +343,7 @@ export function FitnessStoreProvider({
       return;
     }
 
-    const supabase = getSupabaseBrowserClient();
+    const supabase = getSupabaseBrowserClient(supabaseConfig);
     if (supabase) {
       await supabase.auth.signOut();
     }
@@ -344,7 +351,7 @@ export function FitnessStoreProvider({
     setWorkouts([]);
     setBodyMetrics([]);
     toast("Signed out", "info");
-  }, [user, toast]);
+  }, [supabaseConfig, user, toast]);
 
   const upsertWorkout = useCallback(
     async (input: WorkoutInput): Promise<Workout> => {

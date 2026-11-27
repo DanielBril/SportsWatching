@@ -2,7 +2,7 @@
 
 A mobile-first, zero-friction personal fitness and smartwatch body-composition tracker built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Recharts**, and **Supabase (PostgreSQL + Auth + RLS)**.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDanielBril%2FSportsWatching&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY&project-name=sportswatching)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDanielBril%2FSportsWatching&env=SUPABASE_URL,SUPABASE_ANON_KEY&project-name=sportswatching)
 
 ---
 
@@ -35,9 +35,9 @@ A mobile-first, zero-friction personal fitness and smartwatch body-composition t
 
 ### 2. Deploy on Vercel
 1. Click the **Deploy with Vercel** button above (or go to [vercel.com/new](https://vercel.com/new) and import `DanielBril/SportsWatching`).
-2. Add the two Supabase environment variables (from Supabase **Project Settings → API**, or automatically via Vercel's Supabase integration):
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+2. Add the two Supabase environment variables (from Supabase **Project Settings → Data API / API Keys**):
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY`
 3. Click **Deploy**. Every future `git push` to `main` deploys automatically.
 
 ---
@@ -47,7 +47,7 @@ A mobile-first, zero-friction personal fitness and smartwatch body-composition t
 ```bash
 npm install
 cp .env.example .env.local
-# Fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local
+# Fill in SUPABASE_URL and SUPABASE_ANON_KEY in .env.local
 npm run dev
 ```
 
